@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chart 4 — Conventional vs. Non-Conventional Originations by Race (2024)</title>
+
+  <!-- Chart.js + datalabels plugin -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+
+    /* ── Brand tokens ── */
+    :root {
+      --bright-green: #68B44A;
+      --forest:       #568B3E;
+      --pistachio:    #DAEFD5;
+      --yellow:       #FFC63B;
+      --teal:         #66B2AB;
+      --sky:          #6A98D3;
+      --goldenrod:    #D19A2A;
+      --brand-black:  #090808;
+      --border:       #E0E0DA;
+      --gray:         #6B7280;
+    }
+
+    body {
+      font-family: 'Source Sans 3', 'Source Sans Pro', sans-serif;
+      background: #fff;
+      color: #1A1A1A;
+      line-height: 1.7;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 3.5rem 2rem 4rem;
+    }
+
+    /* ── Page container ── */
+    .page {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    /* ── Section intro text ── */
+    .section-intro {
+      font-size: 17px;
+      line-height: 1.7;
+      color: #1A1A1A;
+      margin-bottom: 2rem;
+    }
+    .stat-callout {
+      color: var(--forest);
+      font-weight: 700;
+    }
+
+    /* ── Chart card ── */
+    .chart-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2rem 2rem 1.5rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+
+    .chart-card-title {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--forest);
+      margin-bottom: 0.35rem;
+    }
+
+    .chart-card-subtitle {
+      font-family: 'Source Sans 3', 'Source Sans Pro', sans-serif;
+      font-size: 0.78rem;
+      color: var(--gray);
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Toggle button ── */
+    .chart-toggle-btn {
+      font-family: 'Source Sans 3', 'Source Sans Pro', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.5rem 1.25rem;
+      border: 2px solid var(--bright-green);
+      border-radius: 20px;
+      background: #fff;
+      color: var(--bright-green);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      display: block;
+      margin: 0 auto 1.5rem;
+    }
+    .chart-toggle-btn:hover,
+    .chart-toggle-btn.active-btn {
+      background: var(--bright-green);
+      color: #fff;
+    }
+
+    /* ── Canvas ── */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .chart-wrap canvas { display: block; }
+
+    /* ── 98% callout stat ── */
+    .callout-stat-box {
+      background: var(--forest);
+      color: #fff;
+      border-radius: 8px;
+      padding: 1rem 1.5rem;
+      margin-top: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+    }
+    .callout-stat-box .stat-num {
+      font-family: 'Roboto', sans-serif;
+      font-size: 2.25rem;
+      font-weight: 700;
+      color: var(--yellow);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .callout-stat-box .stat-text {
+      font-family: 'Source Sans 3', 'Source Sans Pro', sans-serif;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    /* ── Insight / source ── */
+    .chart-insight {
+      font-family: 'Source Sans 3', 'Source Sans Pro', sans-serif;
+      font-style: italic;
+      font-size: 0.88rem;
+      color: #444;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      line-height: 1.5;
+    }
+    .chart-source {
+      font-family: 'Source Sans 3', 'Source Sans Pro', sans-serif;
+      font-size: 0.72rem;
+      color: var(--gray);
+      margin-top: 0.4rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 520px) {
+      body { padding: 2rem 1rem 3rem; }
+      .callout-stat-box { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Intro context paragraph -->
+  <p class="section-intro">
+    Our 2024 analysis reveals a stark difference in the types of mortgage originations for
+    California borrowers based on race. In 2024, we found that nonbank lenders made
+    <span class="stat-callout">98%</span> of the non-conventional home loans represented by
+    the top 15 state lenders. When diving deeper, we can see that Black and Latino borrowers
+    are disproportionately represented among non-conventional mortgage loan originations
+    compared to conventional loan originations.
+  </p>
+
+  <!-- Chart card -->
+  <div class="chart-card">
+    <div class="chart-card-title">Chart 4 — Conventional vs. Non-Conventional Originations by Race (2024)</div>
+    <div class="chart-card-subtitle">Share of mortgage originations by borrower race, by loan type</div>
+
+    <button class="chart-toggle-btn" id="chart4-toggle">Switch to Non-Conventional</button>
+
+    <div class="chart-wrap" style="height:320px;">
+      <canvas id="chart4"></canvas>
+    </div>
+
+    <div class="callout-stat-box">
+      <div class="stat-num">98%</div>
+      <div class="stat-text">Nonbank lenders made 98% of non-conventional home loans among the top 15 California lenders in 2024.</div>
+    </div>
+
+    <div class="chart-insight">"Black and Latino borrowers make up a significantly larger share of non-conventional loans — which carry higher costs and fewer protections."</div>
+    <div class="chart-source">Source: HMDA 2024, Greenlining Institute analysis</div>
+  </div>
+
+</div><!-- /.page -->
+
+<script>
+  /* ── Greenlining 2022 brand colors ── */
+  const C = {
+    brightGreen: '#68B44A',
+    forest:      '#568B3E',
+    pistachio:   '#DAEFD5',
+    yellow:      '#FFC63B',
+    goldenrod:   '#D19A2A',
+    teal:        '#66B2AB',
+    sky:         '#6A98D3',
+    black:       '#090808',
+  };
+
+  /* Race series order: White, Latino, Black, Asian, Other */
+  const RACE_COLORS = [C.brightGreen, C.yellow, C.sky, C.teal, C.goldenrod];
+
+  const F = {
+    sans:   'Source Sans 3, Source Sans Pro, sans-serif',
+    roboto: 'Roboto, sans-serif',
+  };
+
+  const TOOLTIP = {
+    backgroundColor: C.black,
+    titleColor:      '#ffffff',
+    bodyColor:       '#ffffff',
+    borderColor:     'transparent',
+    titleFont:  { family: F.roboto, weight: 'bold', size: 12 },
+    bodyFont:   { family: F.sans,   size: 12 },
+    padding:    10,
+    cornerRadius: 4,
+  };
+
+  /* ── Data ── */
+  const DATA = {
+    labels:          ['White', 'Latino', 'Black', 'Asian', 'Other'],
+    conventional:    [65, 17, 4, 10, 4],
+    nonconventional: [50, 28, 8, 8, 6]
+  };
+
+  /* ── Register plugin ── */
+  Chart.register(ChartDataLabels);
+
+  /* ── Build chart ── */
+  let showingConventional = true;
+
+  const ctx = document.getElementById('chart4').getContext('2d');
+  const chart4 = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: DATA.labels,
+      datasets: [{
+        data: DATA.conventional,
+        backgroundColor: RACE_COLORS,
+        borderColor: '#fff',
+        borderWidth: 3,
+        hoverOffset: 10
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '50%',
+      animation: { animateRotate: true, duration: 900 },
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: {
+            font: { family: F.sans, size: 12 },
+            boxWidth: 14,
+            padding: 14,
+            generateLabels(chart) {
+              return chart.data.labels.map((label, i) => ({
+                text: `${label}: ${chart.data.datasets[0].data[i]}%`,
+                fillStyle: chart.data.datasets[0].backgroundColor[i],
+                strokeStyle: '#fff',
+                lineWidth: 2,
+                hidden: false,
+                index: i
+              }));
+            }
+          }
+        },
+        tooltip: {
+          ...TOOLTIP,
+          callbacks: {
+            label(ctx) {
+              return ` ${ctx.label}: ${ctx.parsed}% of ${showingConventional ? 'conventional' : 'non-conventional'} loans`;
+            }
+          }
+        },
+        datalabels: {
+          color: '#fff',
+          font: { family: F.roboto, weight: 'bold', size: 12 },
+          formatter: v => v + '%',
+          display(ctx) { return ctx.dataset.data[ctx.dataIndex] >= 5; }
+        }
+      }
+    }
+  });
+
+  /* ── Toggle button ── */
+  document.getElementById('chart4-toggle').addEventListener('click', function () {
+    showingConventional = !showingConventional;
+
+    /* Swap dataset */
+    chart4.data.datasets[0].data = showingConventional
+      ? DATA.conventional
+      : DATA.nonconventional;
+
+    /* Animate the swap */
+    chart4.update('active');
+
+    /* Update button label & active style */
+    this.textContent = showingConventional
+      ? 'Switch to Non-Conventional'
+      : 'Switch to Conventional';
+    this.classList.toggle('active-btn', !showingConventional);
+  });
+</script>
+
+</body>
+</html>
